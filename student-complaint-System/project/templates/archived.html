@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Archived Complaints</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css">
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script defer src="/static/script.js"></script>
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .navbar {
+            background: #111827;
+        }
+
+        .navbar-brand {
+            color: white !important;
+            font-weight: bold;
+        }
+
+        .card-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar px-4">
+    <span class="navbar-brand">Archived Complaints (Recycle Bin)</span>
+    <a href="/admin" class="btn btn-light btn-sm">Back</a>
+</nav>
+
+<div class="container mt-4">
+
+    <div class="card-box">
+        <h4>Archived Complaints</h4>
+        <p class="text-muted">These complaints are temporarily removed from active list</p>
+    </div>
+
+    <div class="card-box table-responsive">
+        <table class="table table-hover align-middle" id="archivedTable">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Tracking ID</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for c in complaints %}
+            <tr data-id="{{ c[0] }}">
+
+                <!-- ID -->
+                <td>{{ c[0] }}</td>
+
+                <!-- Tracking ID -->
+                <td><strong>{{ c[1] }}</strong></td>
+
+                <!-- Title - Truncated like admin -->
+                <td><strong>{{ c[2][:50] }}{% if c[2]|length > 50 %}...{% endif %}</strong></td>
+
+                <!-- Description - Truncated like admin -->
+                <td>{{ c[3][:80] }}{% if c[3]|length > 80 %}...{% endif %}</td>
+
+                <!-- Status -->
+                <td>
+                    {% if c[4] == 'Pending' %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% else %}
+                        <span class="badge bg-success">{{ c[4] }}</span>
+                    {% endif %}
+                </td>
+
+                <!-- Date -->
+                <td>{{ c[5] }}</td>
+
+                <!-- Actions -->
+                <td>
+                    <button class="btn btn-warning btn-sm restore-btn me-1" data-id="{{ c[0] }}">Restore</button>
+                    <button class="btn btn-danger btn-sm delete-btn" data-id="{{ c[0] }}">Delete</button>
+                </td>
+
+            </tr>
+            {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.restore-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.id;
+            Swal.fire({
+                title: 'Restore Complaint?',
+                text: 'Move back to active list?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, restore!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/restore/${id}`)
+                        .then(() => {
+                            showSuccess('Restored!', 'Complaint moved back to active.');
+                            this.closest('tr').remove();
+                        });
+                }
+            });
+        });
+    });
+
+    // Delete
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.id;
+            Swal.fire({
+                title: 'Delete Forever?',
+                html: 'This action <strong>cannot be undone</strong>.<br>Complaint will be permanently removed.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: '🗑️ Yes, delete!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/delete/${id}`)
+                        .then(() => {
+                            showSuccess('Deleted!', 'Complaint permanently removed.');
+                            this.closest('tr').remove();
+                        }).catch(() => {
+                            showError('Delete failed');
+                        });
+                }
+            });
+        });
+    });
+});
+</script>
+
+</body>
+</html>

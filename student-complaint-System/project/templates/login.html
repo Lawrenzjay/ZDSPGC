@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Admin Login</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<script defer src="/static/script.js"></script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    height: 100vh !important;
+    overflow: hidden !important;
+}
+
+body.login-dark {
+    --bg-primary: linear-gradient(135deg, #0f172a 0%, #1e293b 70%, #334155 100%);
+    --bg-card: rgba(30, 41, 59, 0.98);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --input-bg: rgba(51, 65, 85, 0.9);
+    --input-border: rgba(100, 116, 139, 0.5);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.viewport-login {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+    padding: 1rem;
+    isolation: isolate;
+}
+
+.login-card-optimized {
+    width: 100%;
+    max-width: 380px;
+    background: var(--bg-card);
+    border-radius: 28px;
+    padding: 2.5rem 2.25rem;
+    border: 1px solid rgba(100, 116, 139, 0.4);
+    box-shadow: 0 35px 70px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 2.25rem;
+}
+
+.login-header h1 {
+    font-size: clamp(2rem, 9vw, 3.25rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #c7d2fe 0%, #a5b4fc 50%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0 0 0.75rem;
+    line-height: 1.1;
+}
+
+.login-header p {
+    color: var(--text-secondary);
+    font-size: clamp(0.9rem, 4vw, 1.1rem);
+    margin: 0;
+    opacity: 0.9;
+}
+
+.login-field-wrapper {
+    margin-bottom: 1.75rem;
+    position: relative;
+}
+
+.login-field-wrapper input {
+    width: 100%;
+    padding: 1.4rem 1.25rem 1rem;
+    border: 2px solid var(--input-border);
+    border-radius: 20px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    height: 70px;
+    transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.login-field-wrapper input:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    background: rgba(51, 65, 85, 0.97);
+    box-shadow: 0 0 0 5px rgba(139, 92, 246, 0.25);
+    transform: translateY(-2px);
+}
+
+.login-field-wrapper input::placeholder {
+    color: rgba(203, 213, 225, 0.6);
+}
+
+.login-field-wrapper label {
+    position: absolute;
+    left: 1.25rem;
+    top: 1.4rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 1.02rem;
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+.login-field-wrapper input:focus ~ label,
+.login-field-wrapper input:not(:placeholder-shown) ~ label {
+    top: 0.55rem;
+    left: 1.1rem;
+    font-size: 0.85rem;
+    color: #8b5cf6;
+    background: var(--bg-card);
+    padding: 0 0.5rem;
+}
+
+.login-submit {
+    width: 100%;
+    padding: 1.45rem 0;
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #c084fc 100%);
+    border: none;
+    border-radius: 24px;
+    color: white;
+    font-size: clamp(1.1rem, 5vw, 1.28rem);
+    font-weight: 700;
+    cursor: pointer;
+    height: 76px;
+    box-shadow: 0 15px 40px rgba(139, 92, 246, 0.45);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    margin-top: 1rem;
+}
+
+.login-submit:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 25px 55px rgba(139, 92, 246, 0.55);
+}
+
+.login-footer {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 2.25rem;
+    right: 2.25rem;
+    text-align: center;
+    font-size: clamp(0.85rem, 3.5vw, 0.95rem);
+    color: var(--text-secondary);
+    opacity: 0.85;
+}
+
+.login-animation-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.login-orb {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,92,246,0.35) 0%, rgba(99,102,241,0.15) 70%);
+    animation: loginOrbit 20s infinite linear;
+    pointer-events: none;
+}
+
+@media (min-width: 768px) {
+    .login-orb-1 { width: 100px; height: 100px; top: 15%; left: 10%; animation-delay: 0s; }
+    .login-orb-2 { width: 150px; height: 150px; top: 50%; right: 12%; animation-delay: -8s; animation-direction: reverse; }
+    .login-orb-3 { width: 80px; height: 80px; bottom: 20%; left: 20%; animation-delay: -4s; }
+}
+
+@media (max-width: 767px) {
+    .login-orb-1 { width: 70px; height: 70px; top: 10%; left: 8%; animation-duration: 22s; }
+    .login-orb-2 { width: 100px; height: 100px; top: 45%; right: 10%; animation-delay: -5s; }
+    .login-orb-3 { width: 60px; height: 60px; bottom: 15%; left: 70%; animation-delay: -11s; }
+}
+
+@keyframes loginOrbit {
+    0% { transform: translate(0, 0) rotate(0deg); opacity: 0.8; }
+    33% { transform: translate(30px, -25px) rotate(120deg) scale(1.1); opacity: 1; }
+    66% { transform: translate(-15px, 20px) rotate(240deg) scale(0.9); opacity: 0.9; }
+    100% { transform: translate(0, 0) rotate(360deg); opacity: 0.8; }
+}
+@media (max-width: 480px) {
+    .login-card-optimized { margin: 0.5rem; padding: 2rem 1.75rem !important; border-radius: 22px; }
+    .login-submit { height: 70px; }
+    .login-footer { left: 1.5rem; right: 1.5rem; bottom: 1.25rem; font-size: 0.82rem; }
+}
+</style>
+</head>
+<body class="login-dark">
+<div class="viewport-login">
+    <div class="login-animation-bg">
+        <div class="login-orb login-orb-1"></div>
+        <div class="login-orb login-orb-2"></div>
+        <div class="login-orb login-orb-3"></div>
+    </div>
+    <div class="login-card-optimized">
+        
+        <div class="login-header">
+            <h1>Admin Login</h1>
+            <p>Complaint Management System</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div id="flash-error" class="alert alert-danger mb-4" data-message="{{ messages[0] }}" style="display: none;">
+                {{ messages[0] }}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form id="loginForm" action="/login" method="POST">
+            <div class="login-field-wrapper">
+                <input type="text" name="username" id="username" class="form-control" placeholder=" " required>
+                <label for="username">Username</label>
+            </div>
+
+            <div class="login-field-wrapper">
+                <input type="password" name="password" id="password" class="form-control" placeholder=" " required>
+                <label for="password">Password</label>
+            </div>
+
+            <button type="submit" class="login-submit">
+                Sign In
+            </button>
+        </form>
+
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const flashError = document.getElementById('flash-error');
+    if (flashError) {
+        showError(flashError.dataset.message);
+    }
+
+    const form = document.getElementById('loginForm');
+    form.onsubmit = function(e) {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        if (!username || !password) {
+            e.preventDefault();
+            showError('Please enter username and password');
+            return false;
+        }
+    };
+});
+</script>
+
+</body>
+</html>

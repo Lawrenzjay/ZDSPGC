@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Success</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script defer src="/static/script.js"></script>
+
+    <style>
+        body {
+            background: #f4f6f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+<div id="success-data" data-tracking-id="{{ tracking_id }}" style="display: none;"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const trackingData = document.getElementById('success-data');
+    const trackingId = trackingData ? trackingData.dataset.trackingId : '{{ tracking_id }}';
+    
+    showSuccess(
+        'Complaint Submitted Successfully!', 
+        `Your Tracking ID: <strong>${trackingId}</strong><br>Save this ID to track the status anytime.`,
+        8000
+    ).then(() => {
+        window.location.href = '/';
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<script defer src="/static/script.js"></script>
+
+<style>
+.admin-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.admin-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: linear-gradient(45deg, rgba(255,107,107,0.1), rgba(238,90,36,0.1));
+    animation: adminFloat 25s infinite linear;
+    pointer-events: none;
+}
+
+.admin-particle:nth-child(1) { width: 100px; height: 100px; left: 5%; animation-delay: 0s; }
+.admin-particle:nth-child(2) { width: 140px; height: 140px; left: 25%; animation-delay: -6s; }
+.admin-particle:nth-child(3) { width: 80px; height: 80px; left: 50%; animation-delay: -12s; }
+.admin-particle:nth-child(4) { width: 120px; height: 120px; left: 75%; animation-delay: -18s; }
+.admin-particle:nth-child(5) { width: 60px; height: 60px; left: 15%; animation-delay: -4s; }
+.admin-particle:nth-child(6) { width: 110px; height: 110px; left: 65%; animation-delay: -9s; }
+.admin-particle:nth-child(7) { width: 90px; height: 90px; left: 40%; animation-delay: -15s; }
+
+@keyframes adminFloat {
+    0% { transform: translateY(100vh) scale(0.8) rotate(0deg); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(-150px) scale(1.2) rotate(720deg); opacity: 0; }
+}
+
+.dashboard-header {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(20px);
+}
+</style>
+</head>
+
+<body>
+
+<div class="admin-bg">
+    <div class="admin-particle"></div>
+    <div class="admin-particle"></div>
+    <div class="admin-particle"></div>
+    <div class="admin-particle"></div>
+    <div class="admin-particle"></div>
+    <div class="admin-particle"></div>
+    <div class="admin-particle"></div>
+</div>
+<nav class="navbar px-4 py-2">
+    <span class="navbar-brand">Complaint System Admin ⚙️</span>
+    <button id="logoutBtn" class="btn btn-danger btn-sm" onclick="handleLogout()">
+        <i class="me-1">🚪</i>Logout
+    </button>
+</nav>
+
+<div class="container mt-4">
+    <div class="card-box dashboard-header p-4 mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="mb-2">Admin Dashboard</h2>
+                <p class="text-muted lead mb-0">Manage student complaints efficiently</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <a href="/archived" class="btn btn-dark btn-lg">
+                    <i class="me-2">📁</i>View Archived
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-box p-4 mb-4">
+        <form method="GET" action="/admin" class="row g-3">
+            <div class="col-md-8">
+                <input type="text"
+                       name="search"
+                       class="form-control form-control-lg"
+                       placeholder="🔍 Search by Tracking ID, Title, Description or Status..."
+                       value="{{ search if search else '' }}">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary btn-lg w-100">
+                    <i class="me-2">🔎</i>Search
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="/admin" class="btn btn-outline-secondary btn-lg w-100">Clear</a>
+            </div>
+        </form>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card-box text-center p-4">
+                <h3 class="text-primary">{{ complaints|length }}</h3>
+                <p class="text-muted">Active Complaints</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-box text-center p-4">
+                <h3 class="text-success">{{ complaints|selectattr('4', 'equalto', 'Resolved')|list|length }}</h3>
+                <p class="text-muted">Resolved</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card-box text-center p-4">
+                <h3 class="text-warning">{{ complaints|selectattr('4', 'equalto', 'Pending')|list|length }}</h3>
+                <p class="text-muted">Pending</p>
+            </div>
+        </div>
+    </div>
+    <div class="card-box p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4>📋 Active Complaints ({{ complaints|length }})</h4>
+            <span class="badge bg-primary fs-6">{{ search and 'Filtered' or 'All Active' }}</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="complaintsTable">
+                <thead>
+                    <tr>
+                        <th class="border-0">ID</th>
+                        <th class="border-0">Tracking</th>
+                        <th class="border-0">Title</th>
+                        <th class="border-0">Description</th>
+                        <th class="border-0">Status</th>
+                        <th class="border-0">Date</th>
+                        <th class="border-0">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in complaints %}
+                    <tr data-id="{{ c[0] }}" class="table-row-hover">
+                        <td>{{ c[0] }}</td>
+                        <td>
+                            <a href="/complaint/{{ c[0] }}" class="clickable text-primary fw-bold">
+                                {{ c[1] }}
+                            </a>
+                        </td>
+                        <td><strong>{{ c[2][:50] }}{% if c[2]|length > 50 %}...{% endif %}</strong></td>
+                        <td>{{ c[3][:80] }}{% if c[3]|length > 80 %}...{% endif %}</td>
+                        <td id="status-{{ c[0] }}">
+                            {% if c[4] == 'Pending' %}
+                                <span class="badge bg-warning text-dark fs-6 px-3 py-2">⏳ Pending</span>
+                            {% else %}
+                                <span class="badge bg-success fs-6 px-3 py-2">✅ Resolved</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-muted">{{ c[5] }}</td>
+                        <td>
+                            {% if c[4] == 'Pending' %}
+                                <button class="btn btn-success btn-sm resolve-btn me-1" data-id="{{ c[0] }}" title="Mark Resolved">
+                                    <i class="me-1">✅</i>Resolve
+                                </button>
+                            {% endif %}
+                            <button class="btn btn-secondary btn-sm archive-btn" data-id="{{ c[0] }}" title="Archive">
+                                <i class="me-1">📦</i>Archive
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    document.querySelectorAll('.resolve-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.id;
+
+            Swal.fire({
+                title: 'Mark as Resolved?',
+                html: 'This will update the complaint to <strong>Resolved</strong>',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#10b981',
+                confirmButtonText: '✅ Yes, resolve!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    fetch(`/update/${id}`)
+                        .then(res => {
+                            if (!res.ok) throw new Error();
+                            return res.text();
+                        })
+                        .then(() => {
+                            Swal.fire('✅ Resolved!', 'Status updated.', 'success');
+
+                            // Update UI instantly
+                            document.getElementById(`status-${id}`).innerHTML =
+                                '<span class="badge bg-success fs-6 px-3 py-2">✅ Resolved</span>';
+
+                            this.remove(); // remove button
+                        })
+                        .catch(() => {
+                            Swal.fire('Error', 'Failed to update.', 'error');
+                        });
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('.archive-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const id = this.dataset.id;
+
+            Swal.fire({
+                title: 'Archive Complaint?',
+                html: 'Move to <strong>Archived</strong>?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#6b7280',
+                confirmButtonText: '📦 Archive'
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    fetch(`/archive/${id}`)
+                        .then(res => {
+                            if (!res.ok) throw new Error();
+                            return res.text();
+                        })
+                        .then(() => {
+                            Swal.fire('📦 Archived!', 'Moved successfully.', 'success');
+
+                            const row = this.closest('tr');
+                            row.style.opacity = '0.5';
+
+                            setTimeout(() => row.remove(), 500);
+                        })
+                        .catch(() => {
+                            Swal.fire('Error', 'Failed to archive.', 'error');
+                        });
+                }
+            });
+        });
+    });
+
+});
+
+function handleLogout() {
+    Swal.fire({
+        title: 'Logout?',
+        text: 'Are you sure?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        confirmButtonText: 'Logout'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '/logout';
+        }
+    });
+}
+</script>
+
+</body>
+</html>

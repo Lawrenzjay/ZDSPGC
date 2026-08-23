@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Complaint Details</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+body {
+    background: linear-gradient(135deg, #e9afe4, #e9eef5);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* Floating background effect */
+.bg-circle {
+    position: fixed;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.05);
+    z-index: -1;
+    animation: float 20s infinite linear;
+}
+
+.bg-circle:nth-child(1) {
+    width: 200px;
+    height: 200px;
+    top: 10%;
+    left: 10%;
+}
+
+.bg-circle:nth-child(2) {
+    width: 300px;
+    height: 300px;
+    bottom: 10%;
+    right: 10%;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-30px); }
+    100% { transform: translateY(0px); }
+}
+
+/* Card */
+.card-box {
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    margin-top: 60px;
+}
+
+/* Header */
+.header-title {
+    font-weight: 700;
+    color: #111827;
+}
+
+/* Label */
+.label {
+    font-weight: 600;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* Value */
+.value {
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+/* Description box */
+.description-box {
+    background: #ebbdf1;
+    padding: 15px;
+    border-radius: 10px;
+    border-left: 4px solid #3b82f6;
+}
+
+/* Buttons */
+.btn-back {
+    border-radius: 8px;
+}
+
+/* Status badges */
+.badge {
+    padding: 8px 12px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-circle"></div>
+<div class="bg-circle"></div>
+
+<div class="container">
+
+    <div class="card-box">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="header-title">📄 Complaint Details</h3>
+            <a href="/admin" class="btn btn-outline-secondary btn-back">⬅ Back</a>
+        </div>
+
+        <hr>
+
+        <div class="value">
+            <span class="label">Tracking ID</span><br>
+            <strong class="text-primary">{{ c[1] }}</strong>
+        </div>
+
+        <div class="value">
+            <span class="label">Title</span><br>
+            <strong>{{ c[2] }}</strong>
+        </div>
+
+        <div class="value">
+            <span class="label">Description</span><br>
+            <div class="description-box">
+                {{ c[3] }}
+            </div>
+        </div>
+
+        <div class="value">
+            <span class="label">Status</span><br>
+            {% if c[4] == 'Pending' %}
+                <span class="badge bg-warning text-dark">⏳ Pending</span>
+            {% else %}
+                <span class="badge bg-success">✅ Resolved</span>
+            {% endif %}
+        </div>
+
+        <div class="value">
+            <span class="label">Date Submitted</span><br>
+            <span class="text-muted">{{ c[5] }}</span>
+        </div>
+
+        <div class="mt-4 d-flex gap-2">
+
+            {% if c[4] == 'Pending' %}
+            <button class="btn btn-success" onclick="resolve({{ c[0] }})">
+                ✅ Mark as Resolved
+            </button>
+            {% endif %}
+
+            <button class="btn btn-secondary" onclick="archive({{ c[0] }})">
+                📦 Archive
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+// RESOLVE
+function resolve(id) {
+    Swal.fire({
+        title: "Mark as resolved?",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes"
+    }).then((r) => {
+        if (r.isConfirmed) {
+            fetch(`/update/${id}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire("Updated!", "Complaint resolved.", "success")
+                            .then(() => location.reload());
+                    }
+                });
+        }
+    });
+}
+
+// ARCHIVE
+function archive(id) {
+    Swal.fire({
+        title: "Archive complaint?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Archive"
+    }).then((r) => {
+        if (r.isConfirmed) {
+            fetch(`/archive/${id}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire("Archived!", "", "success")
+                            .then(() => window.location.href="/admin");
+                    }
+                });
+        }
+    });
+}
+</script>
+
+</body>
+</html>

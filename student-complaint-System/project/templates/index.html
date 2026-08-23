@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Submit Complaint</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/static/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+<script defer src="/static/script.js"></script>
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    height: 100vh !important;
+    overflow: hidden !important;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+}
+
+body {
+    --bg-primary: linear-gradient(135deg, #0f172a 0%, #1e293b 70%, #334155 100%);
+    --bg-card: rgba(30, 41, 59, 0.98);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --input-bg: rgba(51, 65, 85, 0.9);
+    --input-border: rgba(100, 116, 139, 0.5);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+}
+
+/* Phone-First Moving Design */
+.phone-optimized-animation {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.phone-orb {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 20% 20%, rgba(139,92,246,0.35) 0%, rgba(99,102,241,0.15) 60%, transparent 80%);
+    animation: phoneOrbit 18s infinite linear;
+    pointer-events: none;
+}
+
+/* Desktop Orbs */
+@media (min-width: 768px) {
+    .phone-orb-1 { width: 110px; height: 110px; top: 12%; left: 8%; animation-delay: 0s; }
+    .phone-orb-2 { width: 170px; height: 170px; top: 45%; right: 15%; animation-delay: -6s; animation-direction: reverse; }
+    .phone-orb-3 { width: 85px; height: 85px; bottom: 18%; left: 22%; animation-delay: -12s; }
+}
+
+/* Mobile Optimized - Lighter */
+@media (max-width: 767px) {
+    .phone-orb-1 { width: 65px; height: 65px; top: 8%; left: 5%; animation-duration: 20s; }
+    .phone-orb-2 { width: 95px; height: 95px; top: 40%; right: 8%; animation-delay: -4s; animation-duration: 22s; }
+    .phone-orb-3 { width: 55px; height: 55px; bottom: 15%; left: 75%; animation-delay: -9s; animation-duration: 19s; }
+}
+
+@keyframes phoneOrbit {
+    0% { 
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        opacity: 0.75;
+    }
+    25% { 
+        transform: translate(35px, -20px) rotate(90deg) scale(1.1); 
+        opacity: 1;
+    }
+    50% { 
+        transform: translate(10px, 30px) rotate(180deg) scale(0.95); 
+        opacity: 0.85;
+    }
+    75% { 
+        transform: translate(-20px, 10px) rotate(270deg) scale(1.2); 
+        opacity: 0.95;
+    }
+    100% { 
+        transform: translate(0, 0) rotate(360deg) scale(1);
+        opacity: 0.75;
+    }
+}
+
+/* Perfect Phone Container */
+.viewport-container {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 10;
+    padding: 0.75rem;
+    isolation: isolate;
+}
+
+.form-card-phone {
+    width: 100%;
+    max-width: 380px;
+    background: var(--bg-card);
+    border-radius: 24px;
+    padding: 2rem 1.75rem;
+    border: 1px solid rgba(100, 116, 139, 0.4);
+    box-shadow: 0 25px 55px rgba(0,0,0,0.35);
+    position: relative;
+    overflow: hidden;
+}
+
+.header-section {
+    text-align: center;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(100, 116, 139, 0.25);
+}
+
+.header-section h1 {
+    font-size: clamp(1.85rem, 9vw, 2.75rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #c7d2fe 0%, #a5b4fc 50%, #818cf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0 0 0.5rem;
+    line-height: 1.1;
+}
+
+.header-section p {
+    color: var(--text-secondary);
+    font-size: clamp(0.85rem, 4vw, 1rem);
+    margin: 0;
+    opacity: 0.9;
+}
+
+.field-wrapper {
+    margin-bottom: 1.6rem;
+    position: relative;
+}
+
+.field-wrapper input,
+.field-wrapper textarea {
+    width: 100%;
+    padding: 1.3rem 1.15rem 0.95rem;
+    border: 2px solid var(--input-border);
+    border-radius: 18px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-size: 1rem;
+    height: 66px;
+    transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.field-wrapper textarea {
+    height: 145px;
+    resize: none;
+    padding-top: 1.15rem;
+}
+
+.field-wrapper input:focus,
+.field-wrapper textarea:focus {
+    border-color: #8b5cf6;
+    background: rgba(51, 65, 85, 0.97);
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
+    transform: translateY(-1px);
+}
+
+.field-wrapper label {
+    position: absolute;
+    left: 1.15rem;
+    top: 1.3rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 1rem;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.field-wrapper input:focus ~ label,
+.field-wrapper input:not(:placeholder-shown) ~ label,
+.field-wrapper textarea:focus ~ label,
+.field-wrapper textarea:not(:placeholder-shown) ~ label {
+    top: 0.45rem;
+    left: 1rem;
+    font-size: 0.83rem;
+    color: #8b5cf6;
+    background: var(--bg-card);
+    padding: 0 0.45rem;
+}
+
+.btn-primary-phone {
+    width: 100%;
+    padding: 1.35rem 0;
+    background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 50%, #c084fc 100%);
+    border: none;
+    border-radius: 22px;
+    color: white;
+    font-size: clamp(1.05rem, 5vw, 1.22rem);
+    font-weight: 700;
+    cursor: pointer;
+    height: 72px;
+    box-shadow: 0 12px 32px rgba(139, 92, 246, 0.4);
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    margin-top: 0.6rem;
+}
+
+.btn-primary-phone:hover:active {
+    transform: translateY(-3px) scale(1.01);
+    box-shadow: 0 20px 45px rgba(139, 92, 246, 0.5);
+}
+
+.reassurance-footer {
+    position: absolute;
+    bottom: 1.1rem;
+    left: 1.75rem;
+    right: 1.75rem;
+    background: rgba(71, 85, 105, 0.7);
+    backdrop-filter: blur(20px);
+    border-radius: 22px;
+    padding: 0.8rem 1.4rem;
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    font-size: clamp(0.82rem, 3.5vw, 0.9rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    opacity: 0.95;
+}
+
+.reassurance-footer span:last-child {
+    margin: 0;
+}
+
+/* Phone-Specific Adjustments */
+@media (max-width: 480px) {
+    .form-card-phone { 
+        margin: 0.4rem; 
+        padding: 1.6rem 1.4rem !important; 
+        border-radius: 20px; 
+    }
+    .btn-primary-phone { height: 66px; }
+    .reassurance-footer { 
+        left: 1.1rem; 
+        right: 1.1rem; 
+        bottom: 0.9rem; 
+        padding: 0.7rem 1.2rem; 
+        font-size: 0.8rem;
+    }
+    .field-wrapper input,
+    .field-wrapper textarea { 
+        padding: 1.2rem 1.05rem 0.85rem; 
+        height: 62px; 
+    }
+    .field-wrapper textarea { height: 135px; }
+}
+
+@media (max-width: 360px) {
+    .form-card-phone { padding: 1.4rem 1.2rem !important; }
+    .phone-orb-1, .phone-orb-2, .phone-orb-3 { 
+        transform: scale(0.8);
+    }
+}
+</style>
+</head>
+
+<body class="index-dark">
+
+<div class="viewport-container">
+
+    <!-- Phone-Optimized Moving Orbs -->
+    <div class="phone-optimized-animation">
+        <div class="phone-orb phone-orb-1"></div>
+        <div class="phone-orb phone-orb-2"></div>
+        <div class="phone-orb phone-orb-3"></div>
+    </div>
+
+    <!-- Perfect Phone Form -->
+    <div class="form-card-phone">
+        
+        <div class="header-section">
+            <h1>Submit Complaint</h1>
+            <p>Anonymous student system</p>
+        </div>
+
+        <form id="complaintForm">
+            <div class="field-wrapper">
+                <input type="text" name="title" id="title" required>
+                <label for="title">Title</label>
+            </div>
+
+            <div class="field-wrapper">
+                <textarea name="description" id="description" rows="3" required></textarea>
+                <label for="description">Description</label>
+            </div>
+
+            <button type="submit" class="btn-primary-phone">
+                Submit
+            </button>
+
+        </form>
+
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('complaintForm');
+    
+    form.onsubmit = function(e) {
+        e.preventDefault();
+        
+        const title = document.getElementById('title').value.trim();
+        const desc = document.getElementById('description').value.trim();
+        
+        if (!title || !desc || title.length < 3) {
+            showError('Complete title and description');
+            return;
+        }
+        
+        const fd = new FormData(form);
+        Swal.fire({
+            title: 'Processing...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+        });
+        
+        fetch('/submit', { method: 'POST', body: fd })
+            .then(() => {
+                Swal.close();
+                showSuccess('Submitted!', 'Your complaint is being processed');
+                form.reset();
+            })
+            .catch(() => {
+                Swal.close();
+                showError('Try again');
+            });
+    };
+});
+</script>
+
+</body>
+</html>
