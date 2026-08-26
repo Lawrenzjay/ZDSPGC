@@ -1,20 +1,4 @@
-# ZDSPGC Aurora Campus — V6
-
-Premium green-and-white public college landing page built with Next.js, React, TypeScript and GSAP.
-
-## Included
-- Cinematic Aurora Campus hero using the supplied campus photo
-- Supplied ZDSPGC logo integrated into navigation/footer
-- Six-program editorial bento layout
-- Program detail modal
-- Campus section
-- Featured TechnoBits section on the homepage
-- Dedicated `/clubs` page
-- Supplied TechnoBits logo integrated into the Clubs page and homepage
-- Direct TechnoBits Facebook link
-- Responsive mobile layout
-- GSAP entrance, parallax, orbit and hover motion
-
+# ZDSPGC Aurora Campus
 ## Run
 
 ```bash
